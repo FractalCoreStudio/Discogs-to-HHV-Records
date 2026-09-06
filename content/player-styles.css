@@ -4,29 +4,11 @@
  */
 
 /* ==========================================================================
-   0. Left-Aligned Text Override Option for HHV
+   0. Left-Aligned Text Override Option for HHV (Strictly opt-in, non-breaking)
    ========================================================================== */
-body.hhv-force-left-align .product-details,
 body.hhv-force-left-align .product-description,
-body.hhv-force-left-align .product-title,
-body.hhv-force-left-align .record-details,
-body.hhv-force-left-align .tracklist,
-body.hhv-force-left-align .track-item,
-body.hhv-force-left-align .tracklist-container,
-body.hhv-force-left-align .details-table,
-body.hhv-force-left-align .product-attributes,
-body.hhv-force-left-align .tab-content,
-body.hhv-force-left-align .wishlist-item,
-body.hhv-force-left-align .content-container,
-body.hhv-force-left-align .cart-item,
-body.hhv-force-left-align .cart-table,
-body.hhv-force-left-align p,
-body.hhv-force-left-align dl,
-body.hhv-force-left-align h1,
-body.hhv-force-left-align h2,
-body.hhv-force-left-align h3 {
+body.hhv-force-left-align .article-description {
   text-align: left !important;
-  justify-content: flex-start !important;
 }
 
 /* ==========================================================================
@@ -195,8 +177,8 @@ body.hhv-force-left-align h3 {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 8px 16px;
-  height: 64px;
+  padding: 8px 18px;
+  height: 72px;
   box-sizing: border-box;
 }
 
@@ -204,8 +186,8 @@ body.hhv-force-left-align h3 {
   display: flex;
   align-items: center;
   gap: 12px;
-  width: 32%;
-  min-width: 220px;
+  width: 30%;
+  min-width: 200px;
   overflow: hidden;
 }
 
@@ -289,14 +271,80 @@ body.hhv-force-left-align h3 {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
-  width: 36%;
+  justify-content: center;
+  gap: 4px;
+  width: 42%;
+  min-width: 280px;
 }
 
 .hhv-digger-buttons {
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+/* Interaktiver Progress-Balken / Scrubber */
+.hhv-digger-progress-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 440px;
+}
+
+.hhv-progress-time {
+  font-size: 11px;
+  font-family: monospace;
+  color: #9e9ea8;
+  min-width: 32px;
+  text-align: center;
+}
+
+.hhv-progress-slider {
+  -webkit-appearance: none;
+  flex: 1;
+  height: 5px;
+  background: #2e2e38;
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.hhv-progress-slider:hover {
+  background: #444455;
+}
+
+.hhv-progress-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #ff6b00;
+  cursor: pointer;
+  box-shadow: 0 0 6px rgba(255, 107, 0, 0.6);
+  transition: transform 0.1s ease;
+}
+
+.hhv-progress-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.3);
+}
+
+.hhv-digger-status-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  color: #888888;
+}
+
+.hhv-digger-status-text {
+  font-size: 10.5px;
+  color: #888888;
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .hhv-btn-icon {
@@ -494,7 +542,7 @@ body.hhv-force-left-align h3 {
   padding: 0 !important;
   vertical-align: middle !important;
   transition: all 0.15s ease !important;
-  float: right;
+  margin-left: 6px;
 }
 
 .hhv-track-yt-btn svg {

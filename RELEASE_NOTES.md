@@ -1,6 +1,23 @@
-﻿# 📋 Release Notes
+# 📋 Release Notes
 
 Alle wichtigen Änderungen und Versionen der **HHV Digger & Discogs Companion** Chrome-Erweiterung.
+
+---
+
+## [v1.3.0] - 2026-09-06
+
+### 🎵 Audio-Priorität & iTunes First
+- **iTunes Previews zuerst:** Audio wird primär über Apples offizielle iTunes Search API (30s AAC/MP3) gestartet. Sofortige Wiedergabe ohne IFrame-Ladezeiten oder Video-Overhead.
+- **YouTube Album-Playlisten:** Falls ein Track auf YouTube abgespielt wird, sucht die Erweiterung vorrangig nach vollständigen Album-Playlisten (`&sp=EgIQAw%253D%253D` / `list=...`), um zusammenhängende Alben unterbrechungsfrei durchzuhören.
+
+### ⏱️ Interaktiver Playbar / Scrubber (Seekbar)
+- **Echter Playbar im Digger Dock:** Fortschrittsbalken mit sekundengenauer Zeitanzeige (`MM:SS / MM:SS`).
+- **Freies Spulen (Seeking):** Direkter Klick oder Ziehen am Schieberegler springt sofort zur gewünschten Zeit – sowohl für iTunes-Vorschauen als auch für YouTube-Videos.
+
+### 🎨 Respektieren der originalen HHV-UI (Clean Layout)
+- **Keine verzerrten Tracklists mehr:** Beseitigung der störenden horizontalen Stauchung von Tracklists. Die HHV-Artikelseite bleibt in ihrer Originalstruktur (saubere vertikale Liste unter dem Albumcover).
+- **Entfernen aggressiver globaler CSS-Regeln:** Die automatische Links-Ausrichtung von Produkt- und Shop-Containern wurde standardmäßig deaktiviert und auf eine rein optionale Funktion beschränkt.
+- **Dezente Play-Buttons:** Die Wiedergabe-Buttons integrieren sich natürlich und unaufdringlich neben jedem Track, ohne das Layout aufzubrechen.
 
 ---
 

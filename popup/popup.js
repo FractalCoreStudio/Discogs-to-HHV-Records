@@ -31,7 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       if (settingAutoNext) settingAutoNext.checked = data?.autoNextTrack !== false;
       if (settingInlinePrices) settingInlinePrices.checked = data?.showInlinePrices !== false;
-      if (settingForceLeftAlign) settingForceLeftAlign.checked = data?.forceLeftAlign !== false;
+      if (settingForceLeftAlign) settingForceLeftAlign.checked = Boolean(data?.forceLeftAlign);
 
       updateAuthStateUI(Boolean(data?.discogsConnected && data?.discogsToken), data?.discogsUsername || '');
     } catch (err) {

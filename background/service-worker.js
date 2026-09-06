@@ -4,7 +4,7 @@
  */
 
 const DISCOGS_BASE_URL = 'https://api.discogs.com';
-const USER_AGENT = 'HHVDiggerCompanion/1.2.1';
+const USER_AGENT = 'HHVDiggerCompanion/1.3.0';
 
 // Rate limiting state for Discogs (max 60 req/min for authenticated calls)
 let requestQueue = [];
@@ -74,6 +74,12 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
 
         case 'SEARCH_YOUTUBE_TRACK': {
           const result = await searchYouTubeTrack(message.trackQuery);
+          sendResponse(result);
+          break;
+        }
+
+        case 'SEARCH_YOUTUBE_PLAYLIST': {
+          const result = await searchYouTubePlaylist(message.albumQuery);
           sendResponse(result);
           break;
         }
@@ -522,6 +528,60 @@ async function searchYouTubeTrack(query) {
     return { success: false, error: 'Kein YouTube Video gefunden' };
   } catch (err) {
     return { success: false, error: err?.message || 'YouTube search failed' };
+  }
+}
+
+/**
+ * Search YouTube for Album Playlists (prioritizes official / full album playlists)
+ * Filter 'EgIQAw%253D%253D' in YouTube search corresponds to Playlist filter.
+ */
+async function searchYouTubePlaylist(albumQuery) {
+  if (!albumQuery || !albumQuery.trim()) return { success: false, error: 'Empty query' };
+
+  const cleanQuery = albumQuery.trim();
+  const cacheKey = `yt_playlist_${encodeURIComponent(cleanQuery)}`;
+  try {
+    const cached = await chrome.storage.local.get(cacheKey);
+    if (cached[cacheKey] && (Date.now() - cached[cacheKey].timestamp < 604800000)) { // 7 days cache
+      return { success: true, playlistId: cached[cacheKey].playlistId, title: cached[cacheKey].title, fromCache: true };
+    }
+  } catch (e) {}
+
+  try {
+    // Search with Playlist filter: &sp=EgIQAw%253D%253D
+    const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(cleanQuery + ' full album')}&sp=EgIQAw%253D%253D`;
+    const res = await fetch(searchUrl, {
+      headers: {
+        'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Language': 'en-US,en;q=0.9'
+      }
+    });
+
+    if (!res.ok) {
+      return { success: false, error: `YouTube playlist search error: ${res.status}` };
+    }
+
+    const html = await res.text();
+    // Look for playlistId in HTML
+    const playlistMatch = html.match(/"playlistId":"(PL[a-zA-Z0-9_-]+|OLAK5uy_[a-zA-Z0-9_-]+)"/);
+    const titleMatch = html.match(/"title":\{"simpleText":"([^"]+)"/);
+
+    if (playlistMatch && playlistMatch[1]) {
+      const playlistId = playlistMatch[1];
+      const title = titleMatch ? titleMatch[1] : cleanQuery;
+
+      try {
+        await chrome.storage.local.set({
+          [cacheKey]: { playlistId, title, timestamp: Date.now() }
+        });
+      } catch (e) {}
+
+      return { success: true, playlistId, title };
+    }
+
+    return { success: false, error: 'Keine YouTube Playlist gefunden' };
+  } catch (err) {
+    return { success: false, error: err?.message || 'YouTube playlist search failed' };
   }
 }
 

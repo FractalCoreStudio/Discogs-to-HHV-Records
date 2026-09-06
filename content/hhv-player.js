@@ -23,6 +23,21 @@ window.HHVPlayer = (function() {
   let audioElement = null; // For iTunes preview MP3s
   let isInitialized = false;
 
+  let progressInterval = null;
+  let isUserSeeking = false;
+  let currentDuration = 30; // default for iTunes 30s preview
+  let currentPlaylistId = null;
+
+  /**
+   * Helper: Format seconds to MM:SS
+   */
+  function formatTime(seconds) {
+    if (isNaN(seconds) || seconds < 0) return '0:00';
+    const mins = Math.floor(seconds / 60);
+    const secs = Math.floor(seconds % 60);
+    return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
+  }
+
   /**
    * Initialize player and inject UI elements
    */
@@ -69,7 +84,7 @@ window.HHVPlayer = (function() {
           <span class="hhv-digger-pos-badge" id="hhv-current-pos">--</span>
         </div>
 
-        <!-- Center: Playback Controls & Progress -->
+        <!-- Center: Playback Controls & Progress Scrubber -->
         <div class="hhv-digger-center-controls">
           <div class="hhv-digger-buttons">
             <button class="hhv-btn-icon" id="hhv-btn-prev" title="Previous track (Shift + ←)">
@@ -86,8 +101,18 @@ window.HHVPlayer = (function() {
               <svg viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
             </button>
           </div>
-          <div class="hhv-digger-status-text" id="hhv-digger-status">Ready to dig</div>
-          <div class="hhv-digger-source-badge" id="hhv-source-badge" style="display:none;"></div>
+
+          <!-- Playbar / Progress Scrubber -->
+          <div class="hhv-digger-progress-wrap">
+            <span class="hhv-progress-time" id="hhv-time-current">0:00</span>
+            <input type="range" class="hhv-progress-slider" id="hhv-progress-slider" min="0" max="30" step="0.5" value="0" />
+            <span class="hhv-progress-time" id="hhv-time-total">0:30</span>
+          </div>
+
+          <div class="hhv-digger-status-row">
+            <span class="hhv-digger-status-text" id="hhv-digger-status">Ready to dig</span>
+            <span class="hhv-digger-source-badge" id="hhv-source-badge" style="display:none;"></span>
+          </div>
         </div>
 
         <!-- Right: Volume, Video Toggle & Minimize -->
@@ -98,7 +123,7 @@ window.HHVPlayer = (function() {
             </button>
             <input type="range" class="hhv-vol-slider" id="hhv-vol-slider" min="0" max="100" value="80" />
           </div>
-          <button class="hhv-btn-icon" id="hhv-btn-video-toggle" title="Toggle YouTube Video Box">
+          <button class="hhv-btn-icon" id="hhv-btn-video-toggle" title="Toggle Video Box">
             <svg viewBox="0 0 24 24"><path d="M21 3H3c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H3V5h18v14zm-10-7h9v6h-9z"/></svg>
           </button>
           <button class="hhv-btn-icon" id="hhv-btn-close-dock" title="Minimize Dock">
@@ -133,6 +158,17 @@ window.HHVPlayer = (function() {
     audioElement.addEventListener('pause', () => {
       if (!audioElement.ended) setPlayState(false);
     });
+    audioElement.addEventListener('loadedmetadata', () => {
+      if (audioElement.duration && !isNaN(audioElement.duration)) {
+        currentDuration = audioElement.duration;
+        updateProgressDuration(currentDuration);
+      }
+    });
+    audioElement.addEventListener('timeupdate', () => {
+      if (!isUserSeeking && audioElement) {
+        updateProgressPosition(audioElement.currentTime, audioElement.duration || currentDuration);
+      }
+    });
     document.body.appendChild(audioElement);
 
     const addListener = (id, event, fn) => {
@@ -146,6 +182,23 @@ window.HHVPlayer = (function() {
     addListener('hhv-btn-video-toggle', 'click', toggleVideoDrawer);
     addListener('hhv-btn-playlist-toggle', 'click', togglePlaylistDrawer);
     addListener('hhv-btn-close-dock', 'click', toggleDockVisibility);
+
+    // Progress slider events (seeking)
+    const progressSlider = document.getElementById('hhv-progress-slider');
+    if (progressSlider) {
+      progressSlider.addEventListener('mousedown', () => { isUserSeeking = true; });
+      progressSlider.addEventListener('touchstart', () => { isUserSeeking = true; });
+      progressSlider.addEventListener('input', (e) => {
+        const val = parseFloat(e.target.value);
+        const curTimeEl = document.getElementById('hhv-time-current');
+        if (curTimeEl) curTimeEl.innerText = formatTime(val);
+      });
+      progressSlider.addEventListener('change', (e) => {
+        const targetTime = parseFloat(e.target.value);
+        seekToTime(targetTime);
+        isUserSeeking = false;
+      });
+    }
 
     const volSlider = document.getElementById('hhv-vol-slider');
     if (volSlider) {
@@ -277,9 +330,10 @@ window.HHVPlayer = (function() {
         if (priceElement?.parentNode) {
           priceElement.parentNode.insertBefore(btn, priceElement);
         } else {
-          track.element.style.display = 'flex';
-          track.element.style.alignItems = 'center';
-          track.element.style.justifyContent = 'space-between';
+          // Never override display to flex on elements that might be grid or block containers
+          // Wrap button cleanly or append without touching track.element.style.display
+          btn.style.marginLeft = '8px';
+          btn.style.verticalAlign = 'middle';
           track.element.appendChild(btn);
         }
       }
@@ -340,34 +394,46 @@ window.HHVPlayer = (function() {
 
     highlightPlaylistItem(index);
     updateSourceBadge(null);
+    resetProgress();
 
     const searchQuery = `${track.artist} ${track.title}`.trim();
     const albumQuery = `${track.artist} ${track.album} ${track.title}`.trim();
+    const albumOnlyQuery = `${track.artist} ${track.album}`.trim();
 
-    // === Try 1: YouTube ===
+    // === Priority 1: iTunes Search (Instant 30s preview MP3, no heavy video overhead) ===
+    if (statusEl) statusEl.innerText = `Suche bei iTunes...`;
+    const itunesResult = await tryITunesSearch(albumQuery, searchQuery);
+    if (itunesResult) {
+      currentAudioSource = 'itunes';
+      if (statusEl) statusEl.innerText = `♪ ${itunesResult.trackName} (iTunes Vorschau)`;
+      updateSourceBadge('itunes');
+      playITunesPreview(itunesResult.previewUrl);
+      return;
+    }
+
+    // === Priority 2: YouTube (Check for Album Playlist first, then video) ===
+    if (statusEl) statusEl.innerText = `iTunes nicht verfügbar – suche auf YouTube...`;
+
+    // Try YouTube Album Playlist if we haven't found one yet for this release
+    if (!currentPlaylistId && albumOnlyQuery) {
+      const playlistRes = await tryYouTubePlaylistSearch(albumOnlyQuery);
+      if (playlistRes?.playlistId) {
+        currentPlaylistId = playlistRes.playlistId;
+      }
+    }
+
     const ytResult = await tryYouTubeSearch(albumQuery, searchQuery, track);
     if (ytResult) {
       currentVideoId = ytResult.videoId;
       currentAudioSource = 'youtube';
       if (statusEl) statusEl.innerText = `♪ ${ytResult.title || track.title}`;
       updateSourceBadge('youtube');
-      embedYouTubeVideo(ytResult.videoId);
+      embedYouTubeVideo(ytResult.videoId, currentPlaylistId);
       return;
     }
 
-    // === Try 2: iTunes Search (30s preview MP3) ===
-    if (statusEl) statusEl.innerText = `YouTube fehlgeschlagen – versuche iTunes...`;
-    const itunesResult = await tryITunesSearch(albumQuery, searchQuery);
-    if (itunesResult) {
-      currentAudioSource = 'itunes';
-      if (statusEl) statusEl.innerText = `♪ ${itunesResult.trackName} (iTunes 30s Vorschau)`;
-      updateSourceBadge('itunes');
-      playITunesPreview(itunesResult.previewUrl);
-      return;
-    }
-
-    // === Try 3: Spotify oEmbed (if we have artist + track name) ===
-    if (statusEl) statusEl.innerText = `iTunes fehlgeschlagen – versuche Spotify...`;
+    // === Priority 3: Spotify oEmbed ===
+    if (statusEl) statusEl.innerText = `Suche Spotify Embed...`;
     const spotifyResult = await trySpotifyEmbed(albumQuery);
     if (spotifyResult) {
       currentAudioSource = 'spotify';
@@ -381,6 +447,24 @@ window.HHVPlayer = (function() {
     currentAudioSource = null;
     if (statusEl) statusEl.innerText = `⚠ Kein Audio gefunden für "${track.title}" — Weiter mit →`;
     updateSourceBadge(null);
+  }
+
+  /**
+   * Try YouTube Album Playlist search
+   */
+  async function tryYouTubePlaylistSearch(albumQuery) {
+    try {
+      const response = await chrome.runtime.sendMessage({
+        action: 'SEARCH_YOUTUBE_PLAYLIST',
+        albumQuery: albumQuery
+      });
+      if (response && response.success && response.playlistId) {
+        return { playlistId: response.playlistId, title: response.title };
+      }
+    } catch (e) {
+      console.warn('YouTube playlist search error:', e);
+    }
+    return null;
   }
 
   /**
@@ -475,6 +559,9 @@ window.HHVPlayer = (function() {
    * Stop all currently playing sources
    */
   function stopAllPlayback() {
+    stopProgressTracking();
+    resetProgress();
+
     // Stop iTunes audio
     if (audioElement) {
       audioElement.pause();
@@ -500,6 +587,9 @@ window.HHVPlayer = (function() {
     const placeholder = document.getElementById('hhv-yt-iframe-placeholder');
     if (placeholder) placeholder.innerHTML = '';
     iframeElement = null;
+
+    currentDuration = 30;
+    updateProgressDuration(30);
 
     audioElement.src = previewUrl;
     audioElement.volume = volume / 100;
@@ -547,7 +637,7 @@ window.HHVPlayer = (function() {
   /**
    * Embed YouTube IFrame Player with postMessage bridge
    */
-  function embedYouTubeVideo(videoId) {
+  function embedYouTubeVideo(videoId, playlistId = null) {
     const placeholder = document.getElementById('hhv-yt-iframe-placeholder');
     if (!placeholder) return;
 
@@ -558,7 +648,10 @@ window.HHVPlayer = (function() {
     }
 
     const origin = window.location.origin;
-    const iframeSrc = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&autoplay=1&origin=${encodeURIComponent(origin)}`;
+    let iframeSrc = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&autoplay=1&origin=${encodeURIComponent(origin)}`;
+    if (playlistId) {
+      iframeSrc += `&list=${encodeURIComponent(playlistId)}`;
+    }
 
     placeholder.innerHTML = `
       <iframe 
@@ -575,6 +668,64 @@ window.HHVPlayer = (function() {
     iframeElement = document.getElementById('hhv-yt-iframe');
     setPlayState(true);
     startVinylSpin();
+    startYouTubeProgressPolling();
+  }
+
+  /**
+   * Progress Bar & Scrubber Helpers
+   */
+  function updateProgressPosition(currentTime, totalDuration) {
+    if (isUserSeeking) return;
+    const curTimeEl = document.getElementById('hhv-time-current');
+    const slider = document.getElementById('hhv-progress-slider');
+    if (curTimeEl) curTimeEl.innerText = formatTime(currentTime);
+    if (slider) slider.value = currentTime;
+  }
+
+  function updateProgressDuration(totalDuration) {
+    const totalTimeEl = document.getElementById('hhv-time-total');
+    const slider = document.getElementById('hhv-progress-slider');
+    currentDuration = totalDuration || 30;
+    if (totalTimeEl) totalTimeEl.innerText = formatTime(currentDuration);
+    if (slider) slider.max = currentDuration;
+  }
+
+  function resetProgress() {
+    const curTimeEl = document.getElementById('hhv-time-current');
+    const totalTimeEl = document.getElementById('hhv-time-total');
+    const slider = document.getElementById('hhv-progress-slider');
+    if (curTimeEl) curTimeEl.innerText = '0:00';
+    if (totalTimeEl) totalTimeEl.innerText = '0:30';
+    if (slider) {
+      slider.value = 0;
+      slider.max = 30;
+    }
+  }
+
+  function seekToTime(targetSeconds) {
+    if (currentAudioSource === 'itunes' && audioElement) {
+      audioElement.currentTime = targetSeconds;
+    } else if (currentAudioSource === 'youtube') {
+      sendIFrameCommand('seekTo', [targetSeconds, true]);
+    }
+  }
+
+  function startYouTubeProgressPolling() {
+    stopProgressTracking();
+    progressInterval = setInterval(() => {
+      if (currentAudioSource === 'youtube' && iframeElement && isPlaying && !isUserSeeking) {
+        // Request currentTime from YouTube Player
+        sendIFrameCommand('getCurrentTime');
+        sendIFrameCommand('getDuration');
+      }
+    }, 1000);
+  }
+
+  function stopProgressTracking() {
+    if (progressInterval) {
+      clearInterval(progressInterval);
+      progressInterval = null;
+    }
   }
 
   /**
@@ -618,6 +769,16 @@ window.HHVPlayer = (function() {
             setPlayState(true);
           } else if (data.info === 2) {
             setPlayState(false);
+          }
+        }
+        // Handle YouTube infoDelivery for currentTime & duration
+        if (data && data.event === 'infoDelivery' && data.info) {
+          if (typeof data.info.currentTime === 'number' && !isUserSeeking) {
+            updateProgressPosition(data.info.currentTime, currentDuration);
+          }
+          if (typeof data.info.duration === 'number' && data.info.duration > 0) {
+            currentDuration = data.info.duration;
+            updateProgressDuration(currentDuration);
           }
         }
       } catch (e) {}

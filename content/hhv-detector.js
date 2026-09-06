@@ -502,7 +502,7 @@ window.HHVDetector = (function() {
    * Apply Left-Align Text setting dynamically
    */
   async function applyLeftAlignSetting() {
-    const { forceLeftAlign = true } = await chrome.storage.local.get('forceLeftAlign');
+    const { forceLeftAlign = false } = await chrome.storage.local.get('forceLeftAlign');
     if (forceLeftAlign) {
       document.body.classList.add('hhv-force-left-align');
     } else {
