@@ -1,0 +1,300 @@
+/**
+ * HHV Digger & Discogs Companion - Popup CSS
+ */
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 360px;
+  background: #14141a;
+  color: #f1f1f1;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+}
+
+.container {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Header */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #282833;
+  padding-bottom: 12px;
+}
+
+.logo-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vinyl-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff6b00 20%, #111 22%, #2a2a2a 60%, #111 100%);
+  border: 1px solid #ff6b00;
+  box-shadow: 0 0 10px rgba(255, 107, 0, 0.4);
+}
+
+.header h1 {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.1;
+}
+
+.subtitle {
+  font-size: 11px;
+  color: #ff8533;
+  font-weight: 500;
+}
+
+.version-tag {
+  font-size: 10px;
+  background: #252530;
+  color: #999;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+
+/* Cards */
+.card {
+  background: #1b1b24;
+  border: 1px solid #2a2a38;
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.card h2 {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ddd;
+  margin-bottom: 8px;
+}
+
+.status-pill {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 10px;
+}
+
+.status-disconnected {
+  background: #333340;
+  color: #a0a0aa;
+}
+
+.status-connected {
+  background: #183321;
+  color: #4ade80;
+  border: 1px solid #22c55e;
+}
+
+.desc {
+  font-size: 11.5px;
+  color: #999;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+
+.input-group {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+input[type="text"],
+input[type="password"] {
+  flex: 1;
+  background: #121217;
+  border: 1px solid #3a3a4c;
+  color: #fff;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  outline: none;
+}
+
+input[type="text"]:focus,
+input[type="password"]:focus {
+  border-color: #ff6b00;
+}
+
+.btn-primary {
+  background: #ff6b00;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.btn-primary:hover {
+  background: #ff8533;
+}
+
+.token-helper-link {
+  display: inline-block;
+  font-size: 11px;
+  color: #ff8533;
+  text-decoration: none;
+}
+
+.token-helper-link:hover {
+  text-decoration: underline;
+}
+
+.connected-user-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.user-avatar {
+  font-size: 22px;
+  background: #252533;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+}
+
+.user-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.user-label {
+  font-size: 10px;
+  color: #888;
+}
+
+.user-name {
+  font-size: 13px;
+  color: #4ade80;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  border: 1px solid #5a2828;
+  color: #ff7777;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-danger-outline:hover {
+  background: #441c1c;
+  color: #ff9999;
+}
+
+.status-msg {
+  font-size: 11px;
+  margin-top: 6px;
+}
+
+.status-msg.error {
+  color: #ef4444;
+}
+
+.status-msg.success {
+  color: #22c55e;
+}
+
+/* Quick links */
+.quick-links-grid {
+  display: flex;
+  gap: 6px;
+}
+
+.quick-link-btn {
+  flex: 1;
+  text-align: center;
+  background: #22222d;
+  color: #ddd;
+  text-decoration: none;
+  padding: 8px 4px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  border: 1px solid #333342;
+  transition: all 0.15s ease;
+}
+
+.quick-link-btn:hover {
+  background: #2d2d3c;
+  border-color: #ff6b00;
+  color: #fff;
+}
+
+/* Settings */
+.setting-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 11.5px;
+  color: #ccc;
+  cursor: pointer;
+}
+
+.setting-toggle-row:not(:last-child) {
+  border-bottom: 1px solid #262633;
+}
+
+.setting-toggle-row input[type="checkbox"] {
+  accent-color: #ff6b00;
+  cursor: pointer;
+}
+
+/* Shortcuts */
+.shortcut-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.shortcut-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 11.5px;
+  color: #aaa;
+}
+
+kbd {
+  background: #262633;
+  color: #ff8533;
+  border: 1px solid #3c3c4e;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 10px;
+  font-family: inherit;
+  font-weight: 600;
+}

@@ -1,0 +1,52 @@
+name: Build and Release Extension
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-and-package:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Extract Version
+        id: get_version
+        run: |
+          VERSION=$(jq -r .version manifest.json)
+          echo "VERSION=$VERSION" >> $GITHUB_OUTPUT
+          echo "Building version $VERSION"
+
+      - name: Validate Manifest Files
+        run: |
+          echo "Checking declared icons and scripts..."
+          [ -f "manifest.json" ] || exit 1
+          [ -f "background/service-worker.js" ] || exit 1
+          [ -f "popup/popup.html" ] || exit 1
+          [ -f "icons/icon-16.png" ] || exit 1
+          [ -f "icons/icon-48.png" ] || exit 1
+          [ -f "icons/icon-128.png" ] || exit 1
+
+      - name: Create Production ZIP
+        run: |
+          mkdir -p dist/staging
+          cp -r background content icons popup manifest.json dist/staging/
+          cd dist/staging
+          zip -r ../hhv-discogs-companion-v${{ steps.get_version.outputs.VERSION }}.zip ./*
+          cd ../..
+          rm -rf dist/staging
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        if: startsWith(github.ref, 'refs/tags/')
+        with:
+          name: Release v${{ steps.get_version.outputs.VERSION }}
+          draft: false
+          prerelease: false
+          files: |
+            dist/hhv-discogs-companion-v${{ steps.get_version.outputs.VERSION }}.zip
+          generate_release_notes: true

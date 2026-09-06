@@ -1,0 +1,1228 @@
+/**
+ * HHV Digger & Discogs Companion - Content Stylesheet
+ * Dark Vinyl Aesthetic for Player Dock, Master Versions, Inline Prices, Cart Comparison, and Right-Aligned YouTube Track Buttons
+ */
+
+/* ==========================================================================
+   0. Left-Aligned Text Override Option for HHV
+   ========================================================================== */
+body.hhv-force-left-align .product-details,
+body.hhv-force-left-align .product-description,
+body.hhv-force-left-align .product-title,
+body.hhv-force-left-align .record-details,
+body.hhv-force-left-align .tracklist,
+body.hhv-force-left-align .track-item,
+body.hhv-force-left-align .tracklist-container,
+body.hhv-force-left-align .details-table,
+body.hhv-force-left-align .product-attributes,
+body.hhv-force-left-align .tab-content,
+body.hhv-force-left-align .wishlist-item,
+body.hhv-force-left-align .content-container,
+body.hhv-force-left-align .cart-item,
+body.hhv-force-left-align .cart-table,
+body.hhv-force-left-align p,
+body.hhv-force-left-align dl,
+body.hhv-force-left-align h1,
+body.hhv-force-left-align h2,
+body.hhv-force-left-align h3 {
+  text-align: left !important;
+  justify-content: flex-start !important;
+}
+
+/* ==========================================================================
+   1. Inline Discogs Price & Not Found Badges
+   ========================================================================== */
+.hhv-inline-discogs-price {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: 8px !important;
+  padding: 2px 7px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 4px !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+  vertical-align: middle !important;
+  transition: all 0.2s ease !important;
+}
+
+.hhv-inline-discogs-price a {
+  color: #8c8c9e !important;
+  text-decoration: none !important;
+  letter-spacing: 0.1px !important;
+}
+
+.hhv-inline-discogs-price:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.3) !important;
+}
+
+.hhv-inline-discogs-price:hover a {
+  color: #ffffff !important;
+  text-decoration: underline !important;
+}
+
+.hhv-inline-discogs-notfound {
+  display: inline-flex !important;
+  align-items: center !important;
+  margin-left: 8px !important;
+  padding: 2px 6px !important;
+  background: rgba(255, 255, 255, 0.03) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  border-radius: 4px !important;
+  font-size: 11px !important;
+  color: #888888 !important;
+  vertical-align: middle !important;
+}
+
+/* Format Badge in Stats */
+.hhv-badge-format {
+  background: #2b2b3a;
+  color: #c0c0c0 !important;
+  padding: 1px 6px;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   2. Cart / Warenkorb Price Comparison Box
+   ========================================================================== */
+.hhv-cart-compare-card {
+  background: #181818;
+  border: 1px solid #333333;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 16px 0 22px 0;
+  color: #e0e0e0;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.2);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.hhv-cart-compare-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #333333;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.hhv-cart-compare-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hhv-cart-calc-status {
+  font-size: 11px;
+  color: #888888;
+}
+
+.hhv-cart-totals-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.hhv-cart-total-col {
+  background: #222222;
+  border: 1px solid #333333;
+  border-radius: 6px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hhv-col-label {
+  font-size: 11px;
+  color: #999999;
+}
+
+.hhv-col-val {
+  font-size: 15px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.hhv-discogs-total-val {
+  color: #e0e0e0;
+}
+
+.hhv-diff-cheaper {
+  color: #4ade80 !important;
+}
+
+.hhv-diff-pricier {
+  color: #fb7185 !important;
+}
+
+.hhv-cart-items-status {
+  margin-top: 10px;
+  font-size: 11px;
+  color: #888888;
+}
+
+/* ==========================================================================
+   3. Floating Digger Dock (Bottom Bar)
+   ========================================================================== */
+.hhv-digger-dock {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 2147483640;
+  background: rgba(18, 18, 18, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 -4px 25px rgba(0, 0, 0, 0.6);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #f1f1f1;
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+}
+
+.hhv-digger-dock.hhv-digger-hidden {
+  transform: translateY(100%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.hhv-digger-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 16px;
+  height: 64px;
+  box-sizing: border-box;
+}
+
+.hhv-digger-track-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 32%;
+  min-width: 220px;
+  overflow: hidden;
+}
+
+.hhv-digger-vinyl-wrapper {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hhv-digger-vinyl {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #555 18%, #111 20%, #222 50%, #111 75%, #333 80%, #111 100%);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  border: 1px solid #333;
+}
+
+.hhv-digger-thumb {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: none;
+  z-index: 2;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.hhv-digger-vinyl-wrapper.spinning .hhv-digger-vinyl,
+.hhv-digger-vinyl-wrapper.spinning .hhv-digger-thumb {
+  animation: hhv-spin-disc 3s linear infinite;
+}
+
+@keyframes hhv-spin-disc {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.hhv-digger-meta {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.hhv-digger-track-title {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hhv-digger-track-artist {
+  font-size: 11.5px;
+  color: #a0a0a0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hhv-digger-pos-badge {
+  background: #333333;
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  border: 1px solid #444;
+}
+
+.hhv-digger-center-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  width: 36%;
+}
+
+.hhv-digger-buttons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hhv-btn-icon {
+  background: transparent;
+  border: none;
+  color: #e0e0e0;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.hhv-btn-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.hhv-btn-icon:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
+  transform: scale(1.08);
+}
+
+.hhv-btn-icon.hhv-btn-play {
+  background: #ffffff;
+  color: #000000;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  box-shadow: 0 2px 10px rgba(255, 255, 255, 0.2);
+}
+
+.hhv-btn-icon.hhv-btn-play svg {
+  width: 22px;
+  height: 22px;
+}
+
+.hhv-btn-icon.hhv-btn-play:hover {
+  background: #e0e0e0;
+  transform: scale(1.1);
+}
+
+.hhv-digger-status-text {
+  font-size: 11px;
+  color: #888888;
+  max-width: 320px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hhv-digger-right-controls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  width: 32%;
+}
+
+.hhv-digger-volume-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hhv-vol-slider {
+  -webkit-appearance: none;
+  width: 70px;
+  height: 4px;
+  background: #3a3a46;
+  border-radius: 2px;
+  outline: none;
+}
+
+.hhv-vol-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #ff6b00;
+  cursor: pointer;
+}
+
+/* Expandable Drawer */
+.hhv-digger-drawer {
+  display: flex;
+  height: 200px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: #111116;
+  overflow: hidden;
+}
+
+.hhv-drawer-video-pane {
+  flex: 1;
+  background: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.hhv-drawer-playlist-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  background: #181820;
+  border-left: 1px solid rgba(255, 255, 255, 0.08);
+  overflow-y: auto;
+}
+
+.hhv-playlist-header {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: #999;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.hhv-playlist-list {
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+}
+
+.hhv-playlist-item {
+  display: flex;
+  align-items: center;
+  padding: 6px 12px;
+  font-size: 12px;
+  cursor: pointer;
+  gap: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.03);
+  transition: background 0.15s ease;
+}
+
+.hhv-playlist-item:hover {
+  background: rgba(255, 107, 0, 0.12);
+  color: #fff;
+}
+
+.hhv-playlist-item.active {
+  background: rgba(255, 107, 0, 0.22);
+  color: #ff8533;
+  font-weight: 600;
+  border-left: 3px solid #ff6b00;
+}
+
+.hhv-pl-pos {
+  font-weight: 700;
+  color: #888;
+  width: 24px;
+}
+
+.hhv-pl-title {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hhv-pl-dur {
+  color: #777;
+  font-size: 11px;
+}
+
+/* ==========================================================================
+   4. Right-Aligned YouTube Track Dig Buttons (For tracks without native audio)
+   ========================================================================== */
+.hhv-track-yt-cell {
+  text-align: right !important;
+  vertical-align: middle !important;
+  width: 32px !important;
+  padding-right: 8px !important;
+}
+
+.hhv-track-yt-btn {
+  background: rgba(255, 107, 0, 0.15) !important;
+  color: #ff8533 !important;
+  border: 1px solid rgba(255, 107, 0, 0.35) !important;
+  border-radius: 4px !important;
+  width: 22px !important;
+  height: 22px !important;
+  min-width: 22px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  padding: 0 !important;
+  vertical-align: middle !important;
+  transition: all 0.15s ease !important;
+  float: right;
+}
+
+.hhv-track-yt-btn svg {
+  width: 11px;
+  height: 11px;
+  fill: currentColor;
+}
+
+.hhv-track-yt-btn:hover {
+  background: #ff6b00 !important;
+  color: #ffffff !important;
+  border-color: #ff6b00 !important;
+  transform: scale(1.1) !important;
+  box-shadow: 0 2px 8px rgba(255, 107, 0, 0.4) !important;
+}
+
+.hhv-track-row-flex {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+}
+
+.hhv-btn-dig-album {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #ff6b00 0%, #e05500 100%);
+  color: #ffffff !important;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  margin: 10px 0;
+  box-shadow: 0 3px 10px rgba(255, 107, 0, 0.35);
+  transition: all 0.2s ease;
+}
+
+.hhv-btn-dig-album:hover {
+  background: linear-gradient(135deg, #ff8533 0%, #ff6b00 100%);
+  transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   5. Discogs Release Card & Master Versions Explorer
+   ========================================================================== */
+.hhv-discogs-card {
+  background: #1e1e26;
+  border: 1px solid #32323e;
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 14px 0;
+  color: #e0e0e0;
+  font-family: inherit;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+}
+
+.hhv-discogs-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #2e2e38;
+  padding-bottom: 8px;
+  margin-bottom: 10px;
+}
+
+.hhv-discogs-logo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.hhv-discogs-logo svg {
+  color: #ff6b00;
+}
+
+.hhv-discogs-header-links {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hhv-link-sep {
+  color: #555;
+  font-size: 10px;
+}
+
+.hhv-discogs-link {
+  font-size: 11.5px;
+  color: #ff8533;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.hhv-discogs-link:hover {
+  text-decoration: underline;
+}
+
+.hhv-discogs-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+}
+
+.hhv-stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.hhv-stat-label {
+  color: #8a8a99;
+}
+
+.hhv-stat-val {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.hhv-stat-val small {
+  color: #8a8a99;
+  font-weight: normal;
+}
+
+.hhv-discogs-actions-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hhv-btn-wantlist {
+  width: 100%;
+  background: #2b2b36;
+  color: #fff;
+  border: 1px solid #444452;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hhv-btn-wantlist:hover {
+  background: #353544;
+  border-color: #ff6b00;
+}
+
+.hhv-btn-wantlist.in-wantlist {
+  background: #183321;
+  color: #4ade80;
+  border-color: #22c55e;
+}
+
+.hhv-btn-master-versions {
+  width: 100%;
+  background: #23232e;
+  color: #e0e0e0;
+  border: 1px solid #363646;
+  border-radius: 6px;
+  padding: 7px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.15s ease;
+}
+
+.hhv-btn-master-versions:hover {
+  background: #2c2c3a;
+  border-color: #ff8533;
+  color: #fff;
+}
+
+.hhv-arrow-icon {
+  font-size: 10px;
+  color: #ff8533;
+}
+
+.hhv-master-versions-drawer {
+  margin-top: 10px;
+  background: #16161d;
+  border: 1px solid #2c2c3a;
+  border-radius: 6px;
+  overflow: hidden;
+  max-height: 280px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hhv-versions-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #9494a8;
+  border-bottom: 1px solid #262633;
+  background: #1c1c24;
+}
+
+.hhv-versions-loading {
+  color: #ff8533;
+  font-style: italic;
+}
+
+.hhv-versions-list {
+  overflow-y: auto;
+  max-height: 240px;
+  display: flex;
+  flex-direction: column;
+}
+
+.hhv-version-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  gap: 8px;
+}
+
+.hhv-version-row:hover {
+  background: rgba(255, 107, 0, 0.06);
+}
+
+.hhv-version-meta {
+  flex: 1;
+  overflow: hidden;
+}
+
+.hhv-version-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hhv-version-link {
+  font-size: 11.5px;
+  color: #e2e2e8;
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hhv-version-link:hover {
+  color: #ff8533;
+  text-decoration: underline;
+}
+
+.hhv-version-format-badge {
+  font-size: 10px;
+  background: #252533;
+  color: #ff944d;
+  padding: 1px 5px;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.hhv-version-sub {
+  font-size: 10.5px;
+  color: #7b7b8c;
+}
+
+.hhv-btn-version-want {
+  background: #252533;
+  color: #ddd;
+  border: 1px solid #3d3d50;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.hhv-btn-version-want:hover {
+  background: #ff6b00;
+  color: #fff;
+  border-color: #ff6b00;
+}
+
+.hhv-btn-version-want.in-want {
+  background: #183321;
+  color: #4ade80;
+  border-color: #22c55e;
+}
+
+.hhv-version-empty {
+  padding: 12px;
+  font-size: 11.5px;
+  color: #888;
+  text-align: center;
+}
+
+/* ==========================================================================
+   6. Wishlist Sync Banner, Test-Import & Secure Batch Modal
+   ========================================================================== */
+.hhv-wishlist-sync-banner {
+  background: linear-gradient(135deg, #1f1f28 0%, #15151c 100%);
+  border: 1px solid #383848;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin: 15px 0 20px 0;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.hhv-sync-banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hhv-sync-banner-info h3 {
+  margin: 0 0 4px 0;
+  font-size: 15px;
+  color: #ff8533;
+}
+
+.hhv-sync-banner-info p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #aaa;
+}
+
+.hhv-sync-banner-actions {
+  display: flex;
+  gap: 10px;
+}
+
+.hhv-test-sync-result {
+  margin-top: 12px;
+  padding: 10px 14px;
+  background: #14141c;
+  border: 1px solid #2e2e3e;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.hhv-test-success-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.hhv-test-link {
+  color: #ff8533;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.hhv-test-link:hover {
+  text-decoration: underline;
+}
+
+.hhv-btn-undo {
+  background: #3b1f1f;
+  color: #ff8888;
+  border: 1px solid #6b2a2a;
+  border-radius: 4px;
+  padding: 3px 8px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.hhv-btn-undo:hover {
+  background: #502525;
+  color: #fff;
+}
+
+.hhv-btn-primary {
+  background: #ff6b00;
+  color: #fff;
+  border: none;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.hhv-btn-primary:hover:not(:disabled) {
+  background: #ff8533;
+}
+
+.hhv-btn-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.hhv-btn-secondary {
+  background: #2b2b36;
+  color: #ddd;
+  border: 1px solid #444;
+  padding: 8px 14px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.hhv-btn-secondary:hover:not(:disabled) {
+  background: #353545;
+  color: #fff;
+}
+
+.hhv-btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* Secure Batch Modal */
+.hhv-secure-modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.75);
+  backdrop-filter: blur(4px);
+  z-index: 2147483647;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.hhv-modal-box {
+  background: #181822;
+  border: 1px solid #38384a;
+  border-radius: 10px;
+  width: 100%;
+  max-width: 680px;
+  max-height: 85vh;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.6);
+  color: #f1f1f1;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+.hhv-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid #282836;
+}
+
+.hhv-modal-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: #ff8533;
+}
+
+.hhv-btn-close-modal {
+  background: transparent;
+  border: none;
+  color: #888;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.hhv-btn-close-modal:hover {
+  color: #fff;
+}
+
+.hhv-modal-body {
+  padding: 14px 18px;
+  overflow-y: auto;
+  flex: 1;
+}
+
+.hhv-modal-desc {
+  font-size: 12px;
+  color: #9999aa;
+  margin-bottom: 12px;
+  line-height: 1.4;
+}
+
+.hhv-modal-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #13131a;
+  padding: 8px 12px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+.hhv-modal-select-all {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.hhv-modal-batch-opt {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hhv-modal-batch-opt select {
+  background: #252533;
+  color: #fff;
+  border: 1px solid #3e3e50;
+  border-radius: 4px;
+  padding: 3px 6px;
+  font-size: 11.5px;
+}
+
+.hhv-modal-items-list {
+  max-height: 320px;
+  overflow-y: auto;
+  border: 1px solid #262636;
+  border-radius: 6px;
+  background: #121218;
+}
+
+.hhv-modal-loading {
+  padding: 24px;
+  text-align: center;
+  color: #ff8533;
+  font-size: 13px;
+}
+
+.hhv-modal-row {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+  gap: 10px;
+  font-size: 12px;
+}
+
+.hhv-modal-row:hover {
+  background: rgba(255, 107, 0, 0.05);
+}
+
+.hhv-modal-row-check input {
+  accent-color: #ff6b00;
+  cursor: pointer;
+}
+
+.hhv-modal-row-info {
+  flex: 1;
+  overflow: hidden;
+}
+
+.hhv-modal-row-hhv {
+  font-weight: 500;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hhv-modal-row-discogs {
+  font-size: 11px;
+  color: #888899;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hhv-match-tag {
+  color: #ff8533;
+  font-weight: 600;
+}
+
+.hhv-match-link {
+  color: #ff9955;
+  text-decoration: none;
+}
+
+.hhv-match-link:hover {
+  text-decoration: underline;
+}
+
+.hhv-no-match-tag {
+  color: #a89868;
+}
+
+.hhv-status-badge {
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 3px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hhv-status-badge.ready {
+  background: #193822;
+  color: #4ade80;
+}
+
+.hhv-status-badge.in-want {
+  background: #252533;
+  color: #9090aa;
+}
+
+.hhv-status-badge.unlisted {
+  background: #2a2215;
+  color: #d4a359;
+}
+
+.hhv-modal-progress {
+  margin-top: 12px;
+}
+
+.hhv-modal-progress-bar {
+  background: #111;
+  border-radius: 4px;
+  height: 14px;
+  overflow: hidden;
+}
+
+.hhv-modal-progress-fill {
+  background: linear-gradient(90deg, #ff6b00, #ff944d);
+  height: 100%;
+  width: 0%;
+  transition: width 0.2s ease;
+}
+
+.hhv-modal-progress-text {
+  display: block;
+  font-size: 11px;
+  color: #ff944d;
+  margin-top: 4px;
+  text-align: center;
+}
+
+.hhv-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 18px;
+  border-top: 1px solid #282836;
+}
+
+.hhv-item-discogs-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 4px;
+  font-size: 11px;
+}
+
+.hhv-badge-discogs-link {
+  background: #252530;
+  color: #ff8533;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.hhv-badge-discogs-link:hover {
+  background: #303040;
+}
+
+.hhv-badge-want-status.in-want {
+  background: #183321;
+  color: #4ade80;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+/* ==========================================================================
+   7. Toast Notifications
+   ========================================================================== */
+.hhv-toast-notify {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  z-index: 2147483647;
+  padding: 10px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #1e1e24;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+  border-left: 4px solid #ff6b00;
+  opacity: 0;
+  transform: translateY(-10px);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.hhv-toast-notify.hhv-toast-visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+.hhv-toast-success {
+  border-left-color: #22c55e;
+}
+
+.hhv-toast-warning {
+  border-left-color: #eab308;
+}
+
+.hhv-toast-error {
+  border-left-color: #ef4444;
+}

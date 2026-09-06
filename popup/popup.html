@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HHV Digger & Discogs Companion</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo-wrap">
+        <div class="vinyl-icon"></div>
+        <div>
+          <h1>HHV Digger</h1>
+          <span class="subtitle">& Discogs Companion</span>
+        </div>
+      </div>
+      <span class="version-tag">v1.2.1</span>
+    </header>
+
+    <!-- Discogs Auth Section -->
+    <section class="card auth-card">
+      <div class="card-title-row">
+        <h2>Discogs Verbindung</h2>
+        <span class="status-pill status-disconnected" id="auth-status-pill">Getrennt</span>
+      </div>
+
+      <div id="auth-disconnected-view">
+        <p class="desc">
+          Verbinde deinen Discogs Account mit einem <strong>Personal Access Token</strong> für sicheren Wantlist-Sync und Live-Preise.
+        </p>
+        <div class="input-group">
+          <input type="password" id="discogs-token-input" placeholder="Discogs Access Token hier einfügen..." autocomplete="off" />
+          <button class="btn-primary" id="btn-save-token">Verbinden</button>
+        </div>
+        <a href="https://www.discogs.com/settings/developers" target="_blank" class="token-helper-link">
+          🔑 Token auf Discogs generieren ↗
+        </a>
+      </div>
+
+      <div id="auth-connected-view" style="display: none;">
+        <div class="connected-user-row">
+          <div class="user-avatar">🎧</div>
+          <div class="user-meta">
+            <span class="user-label">Eingeloggt als</span>
+            <strong class="user-name" id="discogs-username">@username</strong>
+          </div>
+          <button class="btn-danger-outline" id="btn-disconnect-token">Trennen</button>
+        </div>
+      </div>
+
+      <div class="status-msg" id="auth-status-msg"></div>
+    </section>
+
+    <!-- Quick Navigation -->
+    <section class="card nav-card">
+      <h2>Direktlinks</h2>
+      <div class="quick-links-grid">
+        <a href="https://www.hhv.de/shop/de/records" target="_blank" class="quick-link-btn">
+          <span>🛒 HHV Vinyl</span>
+        </a>
+        <a href="https://www.hhv.de/profil/wunschliste" target="_blank" class="quick-link-btn">
+          <span>❤️ Wunschliste</span>
+        </a>
+        <a href="https://www.hhv.de/warenkorb" target="_blank" class="quick-link-btn">
+          <span>🛍️ Warenkorb</span>
+        </a>
+        <a href="https://www.discogs.com/mywantlist" target="_blank" class="quick-link-btn">
+          <span>📋 Wantlist</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- UI & Digging Preferences -->
+    <section class="card settings-card">
+      <h2>Einstellungen & Layout</h2>
+      <label class="setting-toggle-row">
+        <span>Continuous Digging (Auto-Next Song)</span>
+        <input type="checkbox" id="setting-auto-next" checked />
+      </label>
+      <label class="setting-toggle-row">
+        <span>Subtile Discogs-Preise neben HHV-Preisen</span>
+        <input type="checkbox" id="setting-inline-prices" checked />
+      </label>
+      <label class="setting-toggle-row">
+        <span>Text auf HHV immer linksbündig</span>
+        <input type="checkbox" id="setting-force-left-align" checked />
+      </label>
+    </section>
+
+    <!-- Keyboard Shortcuts -->
+    <section class="card shortcuts-card">
+      <h2>Tastatur-Steuerung</h2>
+      <div class="shortcut-list">
+        <div class="shortcut-item">
+          <kbd>Leertaste</kbd>
+          <span>Play / Pause</span>
+        </div>
+        <div class="shortcut-item">
+          <kbd>Shift + →</kbd>
+          <span>Nächster Track</span>
+        </div>
+        <div class="shortcut-item">
+          <kbd>Shift + ←</kbd>
+          <span>Vorheriger Track</span>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
