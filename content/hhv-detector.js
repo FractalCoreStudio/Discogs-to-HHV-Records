@@ -502,22 +502,13 @@ window.HHVDetector = (function() {
    * Apply Left-Align Text setting dynamically
    */
   async function applyLeftAlignSetting() {
-    const { forceLeftAlign = false } = await chrome.storage.local.get('forceLeftAlign');
-    if (forceLeftAlign) {
-      document.body.classList.add('hhv-force-left-align');
-    } else {
-      document.body.classList.remove('hhv-force-left-align');
-    }
+    const settings = await chrome.runtime.sendMessage({ action: 'GET_DISPLAY_SETTINGS' });
+    document.body.classList.toggle('hhv-force-left-align', settings?.forceLeftAlign === true);
   }
 
-  // Listen to storage changes for instant live toggle
-  chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'local' && changes.forceLeftAlign) {
-      if (changes.forceLeftAlign.newValue) {
-        document.body.classList.add('hhv-force-left-align');
-      } else {
-        document.body.classList.remove('hhv-force-left-align');
-      }
+  chrome.runtime.onMessage.addListener((message, sender) => {
+    if (sender.id === chrome.runtime.id && message?.action === 'SET_LEFT_ALIGN') {
+      document.body.classList.toggle('hhv-force-left-align', message.enabled === true);
     }
   });
 

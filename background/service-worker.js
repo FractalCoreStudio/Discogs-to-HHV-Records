@@ -6,6 +6,21 @@
 const DISCOGS_BASE_URL = 'https://api.discogs.com';
 const USER_AGENT = 'HHVDiggerCompanion/1.3.0';
 
+// Only extension pages and this worker should be able to read the Discogs token.
+chrome.storage.local.setAccessLevel({ accessLevel: 'TRUSTED_CONTEXTS' });
+
+chrome.storage.onChanged.addListener(async (changes, area) => {
+  if (area !== 'local' || !changes.forceLeftAlign) return;
+  const tabs = await chrome.tabs.query({ url: ['https://hhv.de/*', 'https://www.hhv.de/*'] });
+  for (const tab of tabs) {
+    if (tab.id == null) continue;
+    chrome.tabs.sendMessage(tab.id, {
+      action: 'SET_LEFT_ALIGN',
+      enabled: changes.forceLeftAlign.newValue === true
+    }).catch(() => {}); // The tab may have navigated or closed.
+  }
+});
+
 // Rate limiting state for Discogs (max 60 req/min for authenticated calls)
 let requestQueue = [];
 let isProcessingQueue = false;
@@ -23,10 +38,24 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         return;
       }
 
+      if (sender.id !== chrome.runtime.id ||
+          (message.action === 'VERIFY_TOKEN' && sender.url !== chrome.runtime.getURL('popup/popup.html'))) {
+        sendResponse({ success: false, error: 'Unauthorized sender' });
+        return;
+      }
+
       switch (message.action) {
+        case 'GET_DISPLAY_SETTINGS': {
+          const { forceLeftAlign, showInlinePrices } = await chrome.storage.local.get([
+            'forceLeftAlign', 'showInlinePrices'
+          ]);
+          sendResponse({ forceLeftAlign: forceLeftAlign === true, showInlinePrices: showInlinePrices !== false });
+          break;
+        }
+
         case 'CHECK_AUTH': {
-          const auth = await getDiscogsAuth();
-          sendResponse({ success: true, auth });
+          const { username, connected } = await getDiscogsAuth();
+          sendResponse({ success: true, auth: { username, connected } });
           break;
         }
 
@@ -131,6 +160,7 @@ async function verifyDiscogsToken(token) {
   const cleanToken = token.trim();
   try {
     const res = await fetch(`${DISCOGS_BASE_URL}/oauth/identity`, {
+      redirect: 'error',
       headers: {
         'Accept': 'application/json',
         'Authorization': `Discogs token=${cleanToken}`
@@ -214,9 +244,11 @@ async function processQueue() {
         headers['Authorization'] = `Discogs token=${token}`;
       }
 
-      const url = endpoint.startsWith('http') ? endpoint : `${DISCOGS_BASE_URL}${endpoint}`;
+      const url = new URL(endpoint, DISCOGS_BASE_URL);
+      if (url.origin !== DISCOGS_BASE_URL) throw new Error('Invalid Discogs API origin');
       const res = await fetch(url, {
         ...options,
+        redirect: 'error',
         headers
       });
 
@@ -327,7 +359,9 @@ async function searchDiscogsRelease(queryObj) {
  * Get detailed release stats (community rating, lowest price, tracklist, master_id)
  */
 async function getDiscogsReleaseDetails(releaseId) {
-  if (!releaseId) return { success: false, error: 'No releaseId provided' };
+  if (!/^[1-9][0-9]{0,14}$/.test(String(releaseId))) {
+    return { success: false, error: 'Invalid Discogs ID' };
+  }
 
   const cacheKey = `discogs_release_${releaseId}`;
   try {
@@ -352,7 +386,9 @@ async function getDiscogsReleaseDetails(releaseId) {
  * Fetch all pressings/versions for a Master Release
  */
 async function getDiscogsMasterVersions(masterId) {
-  if (!masterId) return { success: false, error: 'No masterId provided' };
+  if (!/^[1-9][0-9]{0,14}$/.test(String(masterId))) {
+    return { success: false, error: 'Invalid Discogs ID' };
+  }
 
   const cacheKey = `discogs_master_versions_${masterId}`;
   try {
@@ -427,6 +463,9 @@ async function getUserWantlist(forceRefresh = false) {
  * Add a release to user's Wantlist
  */
 async function addToWantlist(releaseId, notes = '') {
+  if (!/^[1-9][0-9]{0,14}$/.test(String(releaseId))) {
+    return { success: false, error: 'Invalid Discogs ID' };
+  }
   const auth = await getDiscogsAuth();
   if (!auth.token || !auth.username) {
     return { success: false, error: 'Discogs nicht verbunden' };
@@ -451,6 +490,9 @@ async function addToWantlist(releaseId, notes = '') {
  * Remove a release from user's Wantlist
  */
 async function removeFromWantlist(releaseId) {
+  if (!/^[1-9][0-9]{0,14}$/.test(String(releaseId))) {
+    return { success: false, error: 'Invalid Discogs ID' };
+  }
   const auth = await getDiscogsAuth();
   if (!auth.token || !auth.username) {
     return { success: false, error: 'Discogs nicht verbunden' };
