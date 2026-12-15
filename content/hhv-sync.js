@@ -6,6 +6,12 @@
 window.HHVSync = (function() {
   'use strict';
 
+  // Use only for text and quoted attributes, never to authorize a URL.
+  function escapeHtml(value) {
+    return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;')
+      .replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#39;');
+  }
+
   let currentDiscogsRelease = null;
   let currentMasterVersions = null;
   let userWantlistIds = new Set();
@@ -19,7 +25,7 @@ window.HHVSync = (function() {
    */
   async function init() {
     try {
-      const settings = await chrome.storage.local.get(['showInlinePrices']);
+      const settings = await chrome.runtime.sendMessage({ action: 'GET_DISPLAY_SETTINGS' });
       showInlinePrices = settings?.showInlinePrices !== false;
 
       await checkAuth();
@@ -143,7 +149,7 @@ window.HHVSync = (function() {
     priceBadge.className = 'hhv-inline-discogs-price';
     priceBadge.title = `Günstigster Preis auf Discogs Marketplace (${numForSale || 0} Angebote)`;
     priceBadge.innerHTML = `
-      <a href="https://www.discogs.com/release/${releaseId}" target="_blank" rel="noopener noreferrer">
+      <a href="https://www.discogs.com/release/${escapeHtml(releaseId)}" target="_blank" rel="noopener noreferrer">
         Discogs: ab €${lowestPrice.toFixed(2)}
       </a>
     `;
@@ -191,12 +197,12 @@ window.HHVSync = (function() {
         </div>
         <div class="hhv-discogs-header-links">
           ${masterId ? `
-            <a href="https://www.discogs.com/master/${masterId}" target="_blank" rel="noopener noreferrer" class="hhv-discogs-link" title="Open Master Release on Discogs">
+            <a href="https://www.discogs.com/master/${escapeHtml(masterId)}" target="_blank" rel="noopener noreferrer" class="hhv-discogs-link" title="Open Master Release on Discogs">
               Master Page ↗
             </a>
             <span class="hhv-link-sep">•</span>
           ` : ''}
-          <a href="${discogsUrl}" target="_blank" rel="noopener noreferrer" class="hhv-discogs-link" title="Open Specific Release on Discogs">
+          <a href="${escapeHtml(discogsUrl)}" target="_blank" rel="noopener noreferrer" class="hhv-discogs-link" title="Open Specific Release on Discogs">
             Release ↗
           </a>
         </div>
@@ -205,18 +211,18 @@ window.HHVSync = (function() {
       <div class="hhv-discogs-stats">
         <div class="hhv-stat-item" title="Format of this release">
           <span class="hhv-stat-label">Medium:</span>
-          <span class="hhv-stat-val hhv-badge-format">${formatDisplay}</span>
+          <span class="hhv-stat-val hhv-badge-format">${escapeHtml(formatDisplay)}</span>
         </div>
         ${rating ? `
-          <div class="hhv-stat-item" title="${ratingVotes} ratings on Discogs">
+          <div class="hhv-stat-item" title="${escapeHtml(ratingVotes)} ratings on Discogs">
             <span class="hhv-stat-label">Rating:</span>
-            <span class="hhv-stat-val">★ ${rating} <small>(${ratingVotes})</small></span>
+            <span class="hhv-stat-val">★ ${rating} <small>(${escapeHtml(ratingVotes)})</small></span>
           </div>
         ` : ''}
         ${lowestPrice ? `
-          <div class="hhv-stat-item" title="${numForSale} copies for sale on Discogs">
+          <div class="hhv-stat-item" title="${escapeHtml(numForSale)} copies for sale on Discogs">
             <span class="hhv-stat-label">Marketplace:</span>
-            <span class="hhv-stat-val">from ${lowestPrice} <small>(${numForSale} for sale)</small></span>
+            <span class="hhv-stat-val">from ${lowestPrice} <small>(${escapeHtml(numForSale)} for sale)</small></span>
           </div>
         ` : ''}
       </div>
@@ -237,7 +243,7 @@ window.HHVSync = (function() {
       ${masterId ? `
         <div class="hhv-master-versions-drawer" id="hhv-master-versions-drawer" style="display:none;">
           <div class="hhv-versions-header">
-            <span>All Pressings for "${match.title}"</span>
+            <span>All Pressings for "${escapeHtml(match.title)}"</span>
             <span class="hhv-versions-loading" id="hhv-versions-loading">Loading pressings...</span>
           </div>
           <div class="hhv-versions-list" id="hhv-versions-list"></div>
@@ -303,7 +309,7 @@ window.HHVSync = (function() {
       }
     } catch (e) {
       if (loadingText) loadingText.style.display = 'none';
-      if (listEl) listEl.innerHTML = `<div class="hhv-version-empty">Error: ${e.message}</div>`;
+      if (listEl) listEl.innerHTML = `<div class="hhv-version-empty">Error: ${escapeHtml(e.message)}</div>`;
     }
   }
 
@@ -329,14 +335,14 @@ window.HHVSync = (function() {
       row.innerHTML = `
         <div class="hhv-version-meta">
           <div class="hhv-version-title-row">
-            <a href="https://www.discogs.com/release/${v.id}" target="_blank" class="hhv-version-link">
-              ${v.title} (${v.label || 'Discogs'})
+            <a href="https://www.discogs.com/release/${escapeHtml(v.id)}" target="_blank" rel="noopener noreferrer" class="hhv-version-link">
+              ${escapeHtml(v.title)} (${escapeHtml(v.label || 'Discogs')})
             </a>
-            <span class="hhv-version-format-badge">${formatBadge}</span>
+            <span class="hhv-version-format-badge">${escapeHtml(formatBadge)}</span>
           </div>
-          <div class="hhv-version-sub">${countryYear ? countryYear + ' • ' : ''}Cat# ${v.catno || 'N/A'}</div>
+          <div class="hhv-version-sub">${escapeHtml(countryYear ? countryYear + ' • ' : '')}Cat# ${escapeHtml(v.catno || 'N/A')}</div>
         </div>
-        <button class="hhv-btn-version-want ${isItemInWant ? 'in-want' : ''}" data-release-id="${v.id}">
+        <button class="hhv-btn-version-want ${isItemInWant ? 'in-want' : ''}" data-release-id="${escapeHtml(v.id)}">
           ${isItemInWant ? '✓ In Want' : '+ Want'}
         </button>
       `;
@@ -422,7 +428,7 @@ window.HHVSync = (function() {
             <h3>⚡ Discogs Wunschliste Sync & Matcher</h3>
             <p>
               ${isConnected ? 
-                `Verbunden als <strong>@${authUsername}</strong> • ${items.length} Artikel auf dieser Seite erkannt.` : 
+                `Verbunden als <strong>@${escapeHtml(authUsername)}</strong> • ${items.length} Artikel auf dieser Seite erkannt.` :
                 `Verbinde deinen Discogs Account im Extension-Popup für sicheren Wantlist-Sync.`}
             </p>
           </div>
@@ -475,7 +481,7 @@ window.HHVSync = (function() {
     const resultBox = document.getElementById('hhv-test-sync-result');
     if (resultBox) {
       resultBox.style.display = 'block';
-      resultBox.innerHTML = `<span>⏳ Suche Treffer für Test-Artikel: <strong>${testItem.title}</strong>...</span>`;
+      resultBox.innerHTML = `<span>⏳ Suche Treffer für Test-Artikel: <strong>${escapeHtml(testItem.title)}</strong>...</span>`;
     }
 
     try {
@@ -505,8 +511,8 @@ window.HHVSync = (function() {
           if (resultBox) {
             resultBox.innerHTML = `
               <div class="hhv-test-success-row">
-                <span>✅ <strong>Test-Import erfolgreich!</strong> "${match.title}" wurde zu deiner Discogs-Wantlist hinzugefügt.</span>
-                <a href="https://www.discogs.com/release/${match.id}" target="_blank" class="hhv-test-link">Auf Discogs prüfen ↗</a>
+                <span>✅ <strong>Test-Import erfolgreich!</strong> "${escapeHtml(match.title)}" wurde zu deiner Discogs-Wantlist hinzugefügt.</span>
+                <a href="https://www.discogs.com/release/${escapeHtml(match.id)}" target="_blank" rel="noopener noreferrer" class="hhv-test-link">Auf Discogs prüfen ↗</a>
                 <button class="hhv-btn-undo" id="hhv-btn-undo-test">Rückgängig (Entfernen)</button>
               </div>
             `;
@@ -520,13 +526,13 @@ window.HHVSync = (function() {
           }
           showToast('Test-Import erfolgreich!', 'success');
         } else {
-          if (resultBox) resultBox.innerHTML = `<span>❌ Fehler beim Hinzufügen: ${addRes?.error || 'Unbekannt'}</span>`;
+          if (resultBox) resultBox.innerHTML = `<span>❌ Fehler beim Hinzufügen: ${escapeHtml(addRes?.error || 'Unbekannt')}</span>`;
         }
       } else {
-        if (resultBox) resultBox.innerHTML = `<span>⚠️ Kein Discogs-Treffer für "${testItem.title}" gefunden.</span>`;
+        if (resultBox) resultBox.innerHTML = `<span>⚠️ Kein Discogs-Treffer für "${escapeHtml(testItem.title)}" gefunden.</span>`;
       }
     } catch (err) {
-      if (resultBox) resultBox.innerHTML = `<span>❌ Fehler: ${err.message}</span>`;
+      if (resultBox) resultBox.innerHTML = `<span>❌ Fehler: ${escapeHtml(err.message)}</span>`;
     }
   }
 
@@ -652,13 +658,13 @@ window.HHVSync = (function() {
         </label>
         <div class="hhv-modal-row-info">
           <div class="hhv-modal-row-hhv">
-            <strong>${entry.item.artist || 'HHV'}</strong> - ${entry.item.title}
+            <strong>${escapeHtml(entry.item.artist || 'HHV')}</strong> - ${escapeHtml(entry.item.title)}
           </div>
           <div class="hhv-modal-row-discogs">
             ${hasMatch ? `
               <span class="hhv-match-tag">Discogs:</span>
-              <a href="https://www.discogs.com/release/${entry.match.id}" target="_blank" class="hhv-match-link">
-                ${entry.match.title} (${entry.match.format ? entry.match.format.join(', ') : 'Vinyl'}) ↗
+              <a href="https://www.discogs.com/release/${escapeHtml(entry.match.id)}" target="_blank" rel="noopener noreferrer" class="hhv-match-link">
+                ${escapeHtml(entry.match.title)} (${escapeHtml(entry.match.format ? entry.match.format.join(', ') : 'Vinyl')}) ↗
               </a>
             ` : `<span class="hhv-no-match-tag">⚠️ Kein eindeutiger Discogs-Treffer</span>`}
           </div>
@@ -810,8 +816,8 @@ window.HHVSync = (function() {
     const badge = document.createElement('div');
     badge.className = 'hhv-item-discogs-badge';
     badge.innerHTML = `
-      <a href="https://www.discogs.com/release/${match.id}" target="_blank" class="hhv-badge-discogs-link" title="Open on Discogs">
-        Discogs ID: ${match.id} ↗
+      <a href="https://www.discogs.com/release/${escapeHtml(match.id)}" target="_blank" rel="noopener noreferrer" class="hhv-badge-discogs-link" title="Open on Discogs">
+        Discogs ID: ${escapeHtml(match.id)} ↗
       </a>
       <span class="hhv-badge-want-status ${isIn ? 'in-want' : ''}">
         ${isIn ? '✓ In Wantlist' : ''}

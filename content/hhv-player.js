@@ -616,20 +616,17 @@ window.HHVPlayer = (function() {
       audioElement.src = '';
     }
 
-    placeholder.innerHTML = `
-      <iframe 
-        id="hhv-yt-iframe"
-        src="${embedUrl}"
-        width="100%" 
-        height="80" 
-        frameborder="0" 
-        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-        loading="lazy"
-        style="border-radius: 6px;">
-      </iframe>
-    `;
-
-    iframeElement = document.getElementById('hhv-yt-iframe');
+    const url = new URL(embedUrl);
+    if (url.origin !== 'https://open.spotify.com' || !url.pathname.startsWith('/embed/track/')) return;
+    iframeElement = document.createElement('iframe');
+    iframeElement.id = 'hhv-yt-iframe';
+    iframeElement.src = url.href;
+    iframeElement.width = '100%';
+    iframeElement.height = '80';
+    iframeElement.style.cssText = 'border: 0; border-radius: 6px';
+    iframeElement.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+    iframeElement.loading = 'lazy';
+    placeholder.replaceChildren(iframeElement);
     setPlayState(true);
     startVinylSpin();
   }
@@ -647,25 +644,22 @@ window.HHVPlayer = (function() {
       audioElement.src = '';
     }
 
+    if (!/^[a-zA-Z0-9_-]{11}$/.test(videoId)) return;
     const origin = window.location.origin;
     let iframeSrc = `https://www.youtube-nocookie.com/embed/${videoId}?enablejsapi=1&autoplay=1&origin=${encodeURIComponent(origin)}`;
     if (playlistId) {
       iframeSrc += `&list=${encodeURIComponent(playlistId)}`;
     }
 
-    placeholder.innerHTML = `
-      <iframe 
-        id="hhv-yt-iframe"
-        src="${iframeSrc}"
-        width="100%" 
-        height="180" 
-        frameborder="0" 
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
-        allowfullscreen>
-      </iframe>
-    `;
-
-    iframeElement = document.getElementById('hhv-yt-iframe');
+    iframeElement = document.createElement('iframe');
+    iframeElement.id = 'hhv-yt-iframe';
+    iframeElement.src = iframeSrc;
+    iframeElement.width = '100%';
+    iframeElement.height = '180';
+    iframeElement.style.border = '0';
+    iframeElement.allow = 'autoplay; encrypted-media; picture-in-picture';
+    iframeElement.allowFullscreen = true;
+    placeholder.replaceChildren(iframeElement);
     setPlayState(true);
     startVinylSpin();
     startYouTubeProgressPolling();
@@ -756,7 +750,9 @@ window.HHVPlayer = (function() {
    */
   function setupMessageListeners() {
     window.addEventListener('message', (event) => {
-      if (!event.data) return;
+      if (!event.data || !iframeElement?.contentWindow ||
+          event.source !== iframeElement.contentWindow ||
+          event.origin !== 'https://www.youtube-nocookie.com') return;
       try {
         let data = event.data;
         if (typeof data === 'string') {
@@ -831,7 +827,7 @@ window.HHVPlayer = (function() {
         event: 'command',
         func: func,
         args: args
-      }), '*');
+      }), 'https://www.youtube-nocookie.com');
     } catch (e) {}
   }
 
@@ -894,11 +890,16 @@ window.HHVPlayer = (function() {
       const item = document.createElement('div');
       item.className = 'hhv-playlist-item';
       item.id = `hhv-pl-item-${idx}`;
-      item.innerHTML = `
-        <span class="hhv-pl-pos">${track.position || (idx + 1)}</span>
-        <span class="hhv-pl-title">${track.title}</span>
-        <span class="hhv-pl-dur">${track.duration || ''}</span>
-      `;
+      for (const [field, text] of [
+        ['pos', track.position || (idx + 1)],
+        ['title', track.title],
+        ['dur', track.duration || '']
+      ]) {
+        const span = document.createElement('span');
+        span.className = 'hhv-pl-' + field;
+        span.textContent = text;
+        item.appendChild(span);
+      }
       item.addEventListener('click', () => {
         playTrackAtIndex(idx);
       });
